@@ -76,7 +76,7 @@ jobs:
       zwrt_branch: ${{ steps.plan.outputs.zwrt_branch }}
       zwrt_sha: ${{ steps.meta.outputs.zwrt_sha }}
       zwrt_short_sha: ${{ steps.meta.outputs.zwrt_short_sha }}
-      zwrt_author_date: ${{ steps.meta.outputs.zwrt_author_date }}
+      zwrt_committer_date: ${{ steps.meta.outputs.zwrt_committer_date }}
       kernel_version: ${{ steps.meta.outputs.kernel_version }}
       kernel_hash: ${{ steps.meta.outputs.kernel_hash }}
       feeds_hash: ${{ steps.meta.outputs.feeds_hash }}
@@ -783,7 +783,7 @@ jobs:
             echo ""
             echo "- **Target**: \`${TARGET}\` (Wi-Fi driver mode: \`${WIFI_DRIVER}\`, parallel build jobs: \`${{ needs.plan.outputs.job_count }}\`)"
             echo "- **Upstream ZWRT**: [fxfall/ZWRT@${{ needs.plan.outputs.zwrt_branch }} (${{ needs.plan.outputs.zwrt_short_sha }})](https://github.com/fxfall/ZWRT/commit/${{ needs.plan.outputs.zwrt_sha }})"
-            echo "- **上游更新时间**: ${{ needs.plan.outputs.zwrt_author_date }}（原作者提交时间）"
+            echo "- **上游最后合并时间**: ${{ needs.plan.outputs.zwrt_committer_date }}（提交进入上游分支的时间）"
             echo "- **Linux Kernel**: \`${{ needs.plan.outputs.kernel_version }}\`"
             echo "- **Toolchain Key**: \`${{ needs.plan.outputs.toolchain_key }}\`"
             echo "- **Workflow Run**: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"

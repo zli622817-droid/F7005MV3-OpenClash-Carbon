@@ -19,7 +19,7 @@ git_obj_hash() {
 
 ZWRT_SHA="$(git -C "$ZWRT_DIR" rev-parse HEAD)"
 ZWRT_SHORT_SHA="$(git -C "$ZWRT_DIR" rev-parse --short=8 HEAD)"
-ZWRT_AUTHOR_DATE="$(TZ=Asia/Shanghai git -C "$ZWRT_DIR" show -s --date=format:'%Y-%m-%d %H:%M CST' --format=%ad HEAD)"
+ZWRT_COMMITTER_DATE="$(TZ=Asia/Shanghai git -C "$ZWRT_DIR" show -s --date=format:'%Y-%m-%d %H:%M CST' --format=%cd HEAD)"
 
 # Dynamically detect KERNEL_PATCHVER from target/linux/zte/Makefile (fallback: 7.3)
 KERNEL_PATCHVER="$(
@@ -119,7 +119,7 @@ KERNEL_VERSION="${KERNEL_PATCHVER}${LINUX_MINOR}"
 
 echo "ZWRT_SHA=${ZWRT_SHA}"
 echo "ZWRT_SHORT_SHA=${ZWRT_SHORT_SHA}"
-echo "ZWRT_AUTHOR_DATE=${ZWRT_AUTHOR_DATE}"
+echo "ZWRT_COMMITTER_DATE=${ZWRT_COMMITTER_DATE}"
 echo "KERNEL_PATCHVER=${KERNEL_PATCHVER}"
 echo "KERNEL_VERSION=${KERNEL_VERSION}"
 echo "KERNEL_HASH=${KERNEL_HASH}"
@@ -133,7 +133,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   {
     echo "zwrt_sha=${ZWRT_SHA}"
     echo "zwrt_short_sha=${ZWRT_SHORT_SHA}"
-    echo "zwrt_author_date=${ZWRT_AUTHOR_DATE}"
+    echo "zwrt_committer_date=${ZWRT_COMMITTER_DATE}"
     echo "kernel_patchver=${KERNEL_PATCHVER}"
     echo "kernel_version=${KERNEL_VERSION}"
     echo "kernel_hash=${KERNEL_HASH}"
