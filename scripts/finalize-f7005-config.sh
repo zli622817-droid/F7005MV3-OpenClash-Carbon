@@ -14,6 +14,7 @@ sed -i '/^CONFIG_DEFAULT_luci-theme-design=y$/d' "$CONFIG"
 
 REQUIRED_PACKAGES=(
   luci-app-openclash
+  luci-app-prism
   luci-compat
   luci-i18n-base-zh-cn
   dnsmasq-full
