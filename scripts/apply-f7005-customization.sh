@@ -40,22 +40,34 @@ else:
 cfg_path.write_text(text, encoding="utf-8")
 PY
 
-echo "=== Patch ZTE default theme script ==="
+echo "=== Replace ZTE default theme migration with Carbon ==="
 THEME_SCRIPT="$ZWRT_DIR/target/linux/zte/zx279133/base-files/etc/uci-defaults/99-zx279133-theme"
 if [ ! -f "$THEME_SCRIPT" ]; then
   echo "Missing ZTE theme script: $THEME_SCRIPT" >&2
   exit 1
 fi
-python3 - "$THEME_SCRIPT" <<'PY'
-from pathlib import Path
-import sys
+cat > "$THEME_SCRIPT" <<'EOF'
+#!/bin/sh
+# F7005MV3: fresh installs and old Design/Bootstrap defaults migrate to Carbon.
+# User-selected third-party themes are left untouched.
+marker="$(uci -q get luci.main.zx279133_theme)"
+current="$(uci -q get luci.main.mediaurlbase)"
 
-path = Path(sys.argv[1])
-text = path.read_text(encoding="utf-8")
-text = text.replace("/luci-static/design", "/luci-static/carbon")
-text = text.replace("design-v1", "carbon-v1")
-path.write_text(text, encoding="utf-8")
-PY
+if [ "$marker" = carbon-v1 ] && [ "$current" = /luci-static/carbon ]; then
+	exit 0
+fi
+
+case "$current" in
+	""|/luci-static/design|/luci-static/bootstrap)
+		uci -q set luci.main.mediaurlbase=/luci-static/carbon
+		uci -q set luci.main.zx279133_theme=carbon-v1
+		uci -q commit luci
+		;;
+esac
+
+exit 0
+EOF
+chmod +x "$THEME_SCRIPT"
 
 echo "=== Remove Design from F7005 image package lists ==="
 for IMAGE_MK in \
