@@ -28,6 +28,14 @@ REQUIRED_PACKAGES=(
   unzip
   kmod-inet-diag
   kmod-nft-tproxy
+  kmod-usb-net
+  kmod-usb-net-cdc-ether
+  kmod-usb-net-cdc-subset
+  kmod-usb-net-cdc-eem
+  kmod-usb-net-rndis
+  kmod-usb-net-cdc-ncm
+  kmod-usb-net-ipheth
+  usbutils
   coreutils
   coreutils-nohup
   libcap
