@@ -76,6 +76,7 @@ jobs:
       zwrt_branch: ${{ steps.plan.outputs.zwrt_branch }}
       zwrt_sha: ${{ steps.meta.outputs.zwrt_sha }}
       zwrt_short_sha: ${{ steps.meta.outputs.zwrt_short_sha }}
+      zwrt_author_date: ${{ steps.meta.outputs.zwrt_author_date }}
       kernel_version: ${{ steps.meta.outputs.kernel_version }}
       kernel_hash: ${{ steps.meta.outputs.kernel_hash }}
       feeds_hash: ${{ steps.meta.outputs.feeds_hash }}
@@ -782,6 +783,7 @@ jobs:
             echo ""
             echo "- **Target**: \`${TARGET}\` (Wi-Fi driver mode: \`${WIFI_DRIVER}\`, parallel build jobs: \`${{ needs.plan.outputs.job_count }}\`)"
             echo "- **Upstream ZWRT**: [fxfall/ZWRT@${{ needs.plan.outputs.zwrt_branch }} (${{ needs.plan.outputs.zwrt_short_sha }})](https://github.com/fxfall/ZWRT/commit/${{ needs.plan.outputs.zwrt_sha }})"
+            echo "- **上游更新时间**: ${{ needs.plan.outputs.zwrt_author_date }}（原作者提交时间）"
             echo "- **Linux Kernel**: \`${{ needs.plan.outputs.kernel_version }}\`"
             echo "- **Toolchain Key**: \`${{ needs.plan.outputs.toolchain_key }}\`"
             echo "- **Workflow Run**: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
@@ -796,14 +798,12 @@ jobs:
             cat configs/external-packages.conf
             echo '```'
             echo ""
-            echo "### 固件整合包说明（单设备 / 单无线类型仅提供一个 .zip）"
-            echo "- 每个设备（或无线驱动变体）已二次打包为单个 \`.zip\` 文件，解压后包含："
-            echo "  - \`*-squashfs-sysupgrade.bin\`（正式持久化/日常升级包；\`zte_g7615\` / \`zte_g7715v5\` 除外）"
-            echo "  - \`*-initramfs.itb\`（首次 TTL/TFTP 内存引导/救砖包）"
+            echo "### 固件包内容"
+            echo "- 本仓库只构建 \`zte_f7005mv3\`，不包含其他机型或无线驱动变体。"
+            echo "- \`zwrt-zte_f7005mv3-<sha>.zip\` 解压后包含："
+            echo "  - \`*-squashfs-sysupgrade.bin\`：正式持久化/日常升级包"
+            echo "  - \`*-initramfs.itb\`：首次 TTL/TFTP 内存引导/救砖包"
             echo "  - \`sha256sums.txt\`、\`README.txt\` 与 \`buildinfo/\`"
-            echo "- \`zwrt-<profile>-mt76-<sha>.zip\`：采用开源主线 \`mac80211\` / \`mt76\` 驱动（\`kmod-mt7915e\` + \`kmod-mt7916-firmware\` + \`wpad-openssl\` + \`zte-wlan-caldata\`）。"
-            echo "- \`zwrt-zte_g7715v5-<sha>.zip\`：采用高通 QCN9224 Wi-Fi 7 开源 \`ath12k\` 驱动（上游板型内置 \`kmod-ath12k\` + \`ath12k-firmware-qcn9274\` + \`wpad-openssl\`）。"
-            echo "- \`zte_g7615\` 与 \`zte_g7715v5\` 因上游暂缓 \`sysupgrade.bin\` 生成，其整合包内仅含 \`initramfs.itb\` 内存引导镜像。"
             if [ "$DEPLOY_PAGES" = "true" ]; then
               echo ""
               echo "### 在线 APK 软件源（编译时已预置）"
