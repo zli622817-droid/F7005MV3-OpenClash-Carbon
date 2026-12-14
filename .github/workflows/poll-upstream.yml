@@ -1,9 +1,8 @@
 name: Poll Upstream ZWRT Updates
 
+# 自动轮询已停用，只保留手动触发。
+# 需要恢复每小时检查时，重新加入 schedule 触发器即可。
 on:
-  schedule:
-    # Poll upstream fxfall/ZWRT@next every hour (at :17 to avoid top-of-hour queue congestion)
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       zwrt_branch:
