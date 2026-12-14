@@ -793,6 +793,8 @@ jobs:
             echo "- Carbon 为出厂默认主题，Design 已从 F7005 镜像包列表移除"
             echo "- Ruby YJIT 已关闭，避免额外 Rust/LLVM 主机编译"
             echo ""
+            cat configs/f7005-extra-packages.md
+            echo ""
             echo "### 外部包锁定"
             echo '```'
             cat configs/external-packages.conf

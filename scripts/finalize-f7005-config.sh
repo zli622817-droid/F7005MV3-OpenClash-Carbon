@@ -41,6 +41,7 @@ REQUIRED_PACKAGES=(
   libcap
   libcap-bin
   luci-theme-carbon
+  luci-i18n-carbon-zh-cn
   flock
 )
 
