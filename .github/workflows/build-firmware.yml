@@ -81,6 +81,9 @@ jobs:
       zwrt_short_sha: ${{ steps.meta.outputs.zwrt_short_sha }}
       zwrt_committer_date: ${{ steps.meta.outputs.zwrt_committer_date }}
       kernel_version: ${{ steps.meta.outputs.kernel_version }}
+      should_build: ${{ steps.plan.outputs.should_build }}
+      skip_reason: ${{ steps.plan.outputs.skip_reason }}
+      latest_firmware_tag: ${{ steps.plan.outputs.latest_firmware_tag }}
       kernel_hash: ${{ steps.meta.outputs.kernel_hash }}
       feeds_hash: ${{ steps.meta.outputs.feeds_hash }}
       feeds_pinned: ${{ steps.meta.outputs.feeds_pinned }}
@@ -154,8 +157,10 @@ jobs:
       - name: Finalize plan outputs
         id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
           ZWRT_REF: ${{ inputs.zwrt_ref || 'next' }}
           ZWRT_SHA: ${{ steps.meta.outputs.zwrt_sha }}
+          ZWRT_SHORT_SHA: ${{ steps.meta.outputs.zwrt_short_sha }}
         run: |
           TARGET="${{ inputs.target || 'zte_f7005mv3' }}"
           WIFI_DRIVER="${{ inputs.wifi_driver || 'none' }}"
@@ -165,6 +170,21 @@ jobs:
           [ -n "$PUBLISH_APK_REPO" ] || PUBLISH_APK_REPO="false"
           NO_CACHE="${{ inputs.no_cache }}"
           [ -n "$NO_CACHE" ] || NO_CACHE="false"
+
+          LATEST_FW_TAG="$(gh release list --limit 50 \
+            --json tagName,isDraft,isPrerelease \
+            --jq '[.[] | select(.isDraft == false and .isPrerelease == false and (.tagName | startswith("zte_f7005mv3-")))][0].tagName // ""' \
+            2>/dev/null || true)"
+          LATEST_FW_SHA="${LATEST_FW_TAG##*-}"
+          SHOULD_BUILD="true"
+          SKIP_REASON=""
+          if [ "${{ github.event_name }}" = "schedule" ] \
+             && [ -n "$LATEST_FW_SHA" ] \
+             && [ "$LATEST_FW_SHA" = "$ZWRT_SHORT_SHA" ]; then
+            SHOULD_BUILD="false"
+            SKIP_REASON="定时构建跳过：上游 ${ZWRT_SHORT_SHA} 已发布在 ${LATEST_FW_TAG}"
+          fi
+
           ZWRT_BRANCH="next"
           if git ls-remote --exit-code --heads "$ZWRT_REPO" "refs/heads/${ZWRT_REF}" >/dev/null 2>&1; then
             ZWRT_BRANCH="$ZWRT_REF"
@@ -191,12 +211,23 @@ jobs:
             echo "no_cache=${NO_CACHE}"
             echo "zwrt_branch=${ZWRT_BRANCH}"
             echo "release_tag=${TAG}"
+            echo "should_build=${SHOULD_BUILD}"
+            echo "skip_reason=${SKIP_REASON}"
+            echo "latest_firmware_tag=${LATEST_FW_TAG}"
           } >> "$GITHUB_OUTPUT"
+
+          if [ "$SHOULD_BUILD" = "false" ]; then
+            {
+              echo "### 跳过每日固件构建"
+              echo ""
+              echo "$SKIP_REASON"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   ensure-toolchain:
     name: Build Missing Toolchain Cache (once)
     needs: plan
-    if: needs.plan.outputs.toolchain_exists != 'true'
+    if: needs.plan.outputs.should_build == 'true' && needs.plan.outputs.toolchain_exists != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
 
@@ -326,7 +357,7 @@ jobs:
   build:
     name: Build ${{ matrix.label }}
     needs: [plan, ensure-toolchain]
-    if: always() && needs.plan.result == 'success' && (needs.ensure-toolchain.result == 'success' || needs.ensure-toolchain.result == 'skipped')
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.should_build == 'true' && (needs.ensure-toolchain.result == 'success' || needs.ensure-toolchain.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
@@ -747,7 +778,7 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [plan, build]
-    if: always() && needs.plan.result == 'success' && needs.plan.outputs.publish_release == 'true' && needs.build.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.should_build == 'true' && needs.plan.outputs.publish_release == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
