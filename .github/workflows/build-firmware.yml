@@ -1,6 +1,9 @@
 name: Build F7005MV3 OpenClash Carbon
 
 on:
+  # 每天 23:00 Asia/Shanghai（UTC 15:00）自动构建。
+  schedule:
+    - cron: '0 15 * * *'
   workflow_dispatch:
     inputs:
       target:
@@ -43,7 +46,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: build-firmware-${{ inputs.target || 'zte_f7005mv3' }}-${{ inputs.wifi_driver || 'mt76' }}
+  group: build-firmware-${{ inputs.target || 'zte_f7005mv3' }}-${{ inputs.wifi_driver || 'none' }}
   cancel-in-progress: false
 
 env:
@@ -95,9 +98,9 @@ jobs:
         id: matrix
         run: |
           TARGET="${{ inputs.target || 'zte_f7005mv3' }}"
-          WIFI_DRIVER="${{ inputs.wifi_driver || 'mt76' }}"
+          WIFI_DRIVER="${{ inputs.wifi_driver || 'none' }}"
           PUBLISH_APK_REPO="${{ inputs.publish_apk_repo }}"
-          [ -n "$PUBLISH_APK_REPO" ] || PUBLISH_APK_REPO="true"
+          [ -n "$PUBLISH_APK_REPO" ] || PUBLISH_APK_REPO="false"
           BUILD_IB="${{ inputs.build_imagebuilder || false }}"
 
           python3 scripts/plan-matrix.py \
@@ -155,11 +158,11 @@ jobs:
           ZWRT_SHA: ${{ steps.meta.outputs.zwrt_sha }}
         run: |
           TARGET="${{ inputs.target || 'zte_f7005mv3' }}"
-          WIFI_DRIVER="${{ inputs.wifi_driver || 'mt76' }}"
+          WIFI_DRIVER="${{ inputs.wifi_driver || 'none' }}"
           PUBLISH_RELEASE="${{ inputs.publish_release }}"
           [ -n "$PUBLISH_RELEASE" ] || PUBLISH_RELEASE="true"
           PUBLISH_APK_REPO="${{ inputs.publish_apk_repo }}"
-          [ -n "$PUBLISH_APK_REPO" ] || PUBLISH_APK_REPO="true"
+          [ -n "$PUBLISH_APK_REPO" ] || PUBLISH_APK_REPO="false"
           NO_CACHE="${{ inputs.no_cache }}"
           [ -n "$NO_CACHE" ] || NO_CACHE="false"
           ZWRT_BRANCH="next"
