@@ -1,9 +1,6 @@
 name: Build F7005MV3 OpenClash Carbon
 
 on:
-  # 每天 23:00 Asia/Shanghai（UTC 15:00）自动构建。
-  schedule:
-    - cron: '0 15 * * *'
   workflow_dispatch:
     inputs:
       target:
