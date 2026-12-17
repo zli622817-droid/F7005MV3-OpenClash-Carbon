@@ -4,8 +4,7 @@
 
 | 分类 | 包名 / 配置项 | 版本或来源 | 状态 | 用途 |
 | --- | --- | --- | --- | --- |
-| 代理插件 | `luci-app-openclash` | `0.48.002`，锁定 `e553e82` | 已内置 | OpenClash LuCI 管理界面与核心运行环境 |
-| 策略路由 | `luci-app-prism` | `2.0.0-12`，随 ZWRT 源码 | 已内置 | LuCI 智能策略路由、Mihomo/sing-box 管理与 NPU 桥接 |
+| 代理插件 | `luci-app-openclash` | `0.48.002`，锁定 `e553e82` | 已内置 | OpenClash LuCI 管理界面与核心运行环境（唯一保留的代理插件；FlowProxy、Prism、Prism RS 已移除） |
 | 主题 | `luci-theme-carbon` | `1.2.4`，锁定 `a65c3a7` | 已内置 | Carbon 默认主题 |
 | 主题语言 | `luci-i18n-carbon-zh-cn` | 随 Carbon 主题 | 已内置 | Carbon 主题简体中文翻译 |
 | 中文界面 | `luci-i18n-base-zh-cn` | 随 LuCI | 已内置 | LuCI 基础界面简体中文翻译 |

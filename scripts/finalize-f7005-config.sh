@@ -12,9 +12,19 @@ sed -i 's/^CONFIG_RUBY_ENABLE_YJIT=y$/# CONFIG_RUBY_ENABLE_YJIT is not set/' "$C
 sed -i 's/^CONFIG_PACKAGE_luci-theme-design=y$/# CONFIG_PACKAGE_luci-theme-design is not set/' "$CONFIG"
 sed -i '/^CONFIG_DEFAULT_luci-theme-design=y$/d' "$CONFIG"
 
+# User requested OpenClash only: force-disable FlowProxy, Prism and the legacy
+# Prism RS (pig) UI/core even if upstream defaults or dependency selection
+# re-enable them after `make defconfig`.
+for pkg in \
+  luci-app-flowproxy luci-i18n-flowproxy-zh-cn flowproxy \
+  luci-app-prism luci-i18n-prism-zh-cn prism \
+  luci-app-prism-rs luci-i18n-prism-rs-zh-cn pig; do
+  sed -i "s/^CONFIG_PACKAGE_${pkg}=y\$/# CONFIG_PACKAGE_${pkg} is not set/" "$CONFIG"
+  sed -i "s/^CONFIG_PACKAGE_${pkg}=m\$/# CONFIG_PACKAGE_${pkg} is not set/" "$CONFIG"
+done
+
 REQUIRED_PACKAGES=(
   luci-app-openclash
-  luci-app-prism
   luci-compat
   luci-i18n-base-zh-cn
   dnsmasq-full
