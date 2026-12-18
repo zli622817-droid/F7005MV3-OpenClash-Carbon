@@ -20,4 +20,4 @@
 
 #### 上游基线保留（不裁剪）
 
-- 上游默认自带的 `luci-theme-design`、`luci-theme-bootstrap` 主题，ZTE 业务管理页（`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-mesh`）、`luci-app-cpufreq`，以及 NPU/PON 内核模块、板级 SoC 驱动、防火墙4、nftables、TCP/IP 网络栈、PPP/PPPoE/IPv6 拨号协议、dropbear/uhttpd 与 mtd/ubi/nand 存储工具，均按上游原样保留。
+- 上游默认自带的 `luci-theme-bootstrap` 主题，ZTE 业务管理页（`luci-app-zte-pon`、`luci-app-zte-sqm`）、`luci-app-cpufreq`，以及 NPU/PON 内核模块、板级 SoC 驱动、防火墙4、nftables、TCP/IP 网络栈、PPP/PPPoE/IPv6 拨号协议、dropbear/uhttpd 与 mtd/ubi/nand 存储工具，均按上游原样保留；上游 `luci-theme-design` 主题已从本固件移除，界面仅使用 Carbon。

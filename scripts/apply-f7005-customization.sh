@@ -70,11 +70,33 @@ exit 0
 EOF
 chmod +x "$THEME_SCRIPT"
 
-# Upstream board-default packages, themes, drivers and port roles are kept
-# as-is. No package list is stripped from target.mk / routers.mk / pon-onus.mk,
-# and the F7005MV3 DTS keeps all four ports as LAN (nppt=lan1, lan2/lan3/lan4)
-# with no dedicated WAN port. This build only overlays the Carbon theme, the
-# Chinese UI, and the print-server branding on top of the ZWRT baseline.
+echo "=== Remove Design theme from F7005 image package lists ==="
+for IMAGE_MK in \
+  "$ZWRT_DIR/target/linux/zte/image/routers.mk" \
+  "$ZWRT_DIR/target/linux/zte/image/pon-onus.mk"; do
+  if [ -f "$IMAGE_MK" ]; then
+    python3 - "$IMAGE_MK" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = re.sub(r"(^|[ \t])luci-theme-design(?=[ \t]|$)", "", text, flags=re.M)
+text = re.sub(r"[ \t]{2,}", " ", text)
+path.write_text(text, encoding="utf-8")
+PY
+    echo "patched: $IMAGE_MK"
+  else
+    echo "WARN: image makefile not found: $IMAGE_MK" >&2
+  fi
+done
+
+# Apart from the Design theme (removed above), upstream board-default packages,
+# drivers and port roles are kept as-is. The F7005MV3 DTS keeps all four ports
+# as LAN (nppt=lan1, lan2/lan3/lan4) with no dedicated WAN port. This build only
+# overlays the Carbon theme, the Chinese UI, and the print-server branding on
+# top of the ZWRT baseline.
 
 echo "=== Deploy print-server hostname branding (theme default logo kept) ==="
 BOARD_BASE="$ZWRT_DIR/target/linux/zte/zx279133/base-files"

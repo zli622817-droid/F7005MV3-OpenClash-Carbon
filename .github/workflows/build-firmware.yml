@@ -819,7 +819,7 @@ jobs:
             echo "### 叠加内容（上游基线保留，不裁剪）"
             echo "- 打印插件：kmod-usb-printer(usblp)、p910nd、luci-app-p910nd（官方原生 LuCI 界面）、usbutils"
             echo "- Carbon 为出厂默认主题（原版未打补丁）；品牌主机名「打印机共享器」，保留主题默认 logo"
-            echo "- 上游默认主题、ZTE 业务管理页、CPUFreq、NPU/PON 模块、板级 SoC 驱动、防火墙与网络栈均按上游原样保留"
+            echo "- 上游 Bootstrap 主题、ZTE 业务管理页、CPUFreq、NPU/PON 模块、板级 SoC 驱动、防火墙与网络栈均按上游原样保留；上游 Design 主题已移除"
             echo ""
             cat configs/f7005-extra-packages.md
             echo ""

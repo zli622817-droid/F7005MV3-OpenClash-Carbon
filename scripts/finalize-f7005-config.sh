@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # make defconfig 后校验叠加在 ZWRT 上游基线上的关键包。
-# 上游默认包（主题、业务页、驱动、网络栈）不做强制关闭，全部保留。
+# 除上游 Design 主题被强制关闭外，其余上游默认包（业务页、驱动、网络栈）全部保留。
 set -euo pipefail
 
 ZWRT_DIR="${1:?Usage: finalize-f7005-config.sh <zwrt_dir>}"
 CONFIG="$ZWRT_DIR/.config"
 
 [ -f "$CONFIG" ] || { echo "Missing .config: $CONFIG" >&2; exit 1; }
+
+echo "=== Force-disable Design theme after defconfig ==="
+sed -i 's/^CONFIG_PACKAGE_luci-theme-design=y$/# CONFIG_PACKAGE_luci-theme-design is not set/' "$CONFIG"
+sed -i '/^CONFIG_DEFAULT_luci-theme-design=y$/d' "$CONFIG"
 
 REQUIRED_PACKAGES=(
   # Chinese UI
@@ -34,6 +38,11 @@ for pkg in "${REQUIRED_PACKAGES[@]}"; do
     missing=1
   fi
 done
+
+if grep -q '^CONFIG_PACKAGE_luci-theme-design=y$' "$CONFIG"; then
+  echo "luci-theme-design remains enabled" >&2
+  missing=1
+fi
 
 if [ "$missing" -ne 0 ]; then
   echo "=== Relevant .config lines ===" >&2

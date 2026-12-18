@@ -4,7 +4,7 @@
 
 ## 基线原则
 
-上游 ZWRT 默认的包、主题、业务页、SoC 驱动、防火墙、网络栈和网口角色**全部保留，不做裁剪**。本分支只在出厂基线上叠加以下三样：
+上游 ZWRT 默认的包、业务页、SoC 驱动、防火墙、网络栈和网口角色**全部保留，不做裁剪**；唯一例外是移除上游 Design 主题，界面仅使用 Carbon。本分支在出厂基线上叠加以下三样：
 
 - 品牌主机名改为 **打印机共享器**（保留 Carbon/上游默认 logo，不做自定义图标）；
 - 增加 **Carbon 主题**（原版，未打补丁）作为出厂默认主题；
@@ -20,7 +20,7 @@
 - 保留 initramfs 救砖镜像；
 - Release 压缩包包含 sysupgrade、initramfs、SHA256 和 buildinfo。
 
-上游默认自带的 Design/Bootstrap 主题、ZTE 业务管理页、CPUFreq、NPU/PON 模块等均按上游原样保留。
+上游默认自带的 Bootstrap 主题、ZTE 业务管理页、CPUFreq、NPU/PON 模块等均按上游原样保留；上游 Design 主题已从本固件移除，界面仅使用 Carbon。
 
 外部源码版本锁定在 `configs/external-packages.conf`：
 
