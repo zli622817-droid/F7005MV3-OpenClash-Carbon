@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="ps-bg" x1="10" y1="2" x2="56" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#707EFF"/>
+      <stop offset="46%" stop-color="#4F5BEA"/>
+      <stop offset="100%" stop-color="#292FA8"/>
+    </linearGradient>
+    <radialGradient id="ps-glow" cx="32" cy="24" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B6C1FF" stop-opacity=".46"/>
+      <stop offset="55%" stop-color="#6B78FF" stop-opacity=".14"/>
+      <stop offset="100%" stop-color="#4F5BEA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ps-bounce" cx="46" cy="62" r="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6CE5FF" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#4F5BEA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ps-rim" x1="16" y1="0" x2="48" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF" stop-opacity=".58"/>
+      <stop offset="38%" stop-color="#FFF" stop-opacity=".1"/>
+      <stop offset="76%" stop-color="#9BA8FF" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#B8C8FF" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="ps-ink" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#EEF1FF"/>
+      <stop offset="100%" stop-color="#C7D1FF"/>
+    </linearGradient>
+    <clipPath id="ps-sq"><rect width="64" height="64" rx="16"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#ps-sq)">
+    <rect width="64" height="64" fill="url(#ps-bg)"/>
+    <ellipse cx="26" cy="10" rx="34" ry="22" fill="url(#ps-glow)"/>
+    <rect width="64" height="64" fill="url(#ps-bounce)"/>
+    <ellipse cx="32" cy="-2" rx="34" ry="15" fill="#FFF" fill-opacity=".11"/>
+  </g>
+
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="url(#ps-rim)" stroke-width="1.5"/>
+
+  <!-- paper -->
+  <rect x="24" y="11" width="16" height="14" rx="2" fill="url(#ps-ink)" fill-opacity=".92"/>
+  <!-- printer body -->
+  <rect x="17" y="23" width="30" height="18" rx="3.5" fill="url(#ps-ink)"/>
+  <!-- status lamp -->
+  <circle cx="39.5" cy="28" r="1.8" fill="#4F5BEA"/>
+  <!-- output sheet -->
+  <rect x="24" y="35" width="16" height="15" rx="2" fill="url(#ps-ink)"/>
+  <!-- document lines -->
+  <line x1="27" y1="40" x2="37" y2="40" stroke="#4F5BEA" stroke-width="2" stroke-linecap="round"/>
+  <line x1="27" y1="44.5" x2="34" y2="44.5" stroke="#4F5BEA" stroke-width="2" stroke-linecap="round"/>
+</svg>
