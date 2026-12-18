@@ -399,6 +399,10 @@ jobs:
             configs/external-packages.conf \
             "$EXTERNAL_PKGS_LOCK"
 
+      - name: Patch Carbon theme (Pro-only, hide Simple switch)
+        run: |
+          bash scripts/patch-carbon-print.sh "$ZWRT_DIR"
+
       - name: Generate effective .config for ${{ matrix.id }}
         id: cfg
         run: |

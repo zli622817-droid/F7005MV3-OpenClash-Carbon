@@ -91,4 +91,35 @@ PY
   fi
 done
 
+echo "=== Reassign first port (nppt lan1) to WAN ==="
+DTS="$ZWRT_DIR/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-f7005mv3.dts"
+if [ -f "$DTS" ]; then
+  python3 - "$DTS" <<'PY'
+from pathlib import Path
+import sys, re
+
+p = Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+# The &nppt node (2.5G RTL8221B) is the first port; relabel it lan1 -> wan.
+# Only touch the nppt node label, not the LED `function = "lan1"` entries.
+new = re.sub(r'(&nppt\s*\{\s*\n\s*label = )"lan1"', r'\1"wan"', text)
+if new == text:
+    raise SystemExit("nppt lan1 label not found in DTS")
+p.write_text(new, encoding="utf-8")
+PY
+  echo "patched DTS: nppt lan1 -> wan"
+else
+  echo "WARN: DTS not found: $DTS" >&2
+fi
+
+echo "=== Deploy print-server branding (hostname + custom logo) ==="
+BOARD_BASE="$ZWRT_DIR/target/linux/zte/zx279133/base-files"
+BRAND_UCI="$BOARD_BASE/etc/uci-defaults"
+BRAND_WWW="$BOARD_BASE/www/luci-static/carbon/custom"
+mkdir -p "$BRAND_UCI" "$BRAND_WWW"
+cp "$BUILDER_DIR/branding/uci-defaults/30-print-server-brand" "$BRAND_UCI/30-print-server-brand"
+chmod +x "$BRAND_UCI/30-print-server-brand"
+cp "$BUILDER_DIR/branding/luci-static/carbon/custom/logo.svg" "$BRAND_WWW/logo.svg"
+echo "branding deployed: hostname + logo.svg"
+
 echo "=== F7005 customization applied ==="
