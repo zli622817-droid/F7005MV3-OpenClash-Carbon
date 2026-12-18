@@ -69,19 +69,32 @@ exit 0
 EOF
 chmod +x "$THEME_SCRIPT"
 
-echo "=== Remove Design from F7005 image package lists ==="
+echo "=== Remove Design theme + ZTE business pages / NPU SQM from image package lists ==="
+# Lean print build: strip board-default ZTE management LuCI pages and the NPU
+# QoS/SQM stack. These are hard-coded in the ZTE_ONU_COMMON_PACKAGES make var,
+# so they must be deleted from the .mk list — .config comments cannot disable them.
+STRIP_PACKAGES=(
+  # themes
+  luci-theme-design
+  # ZTE PON management page
+  luci-app-zte-pon luci-i18n-zte-pon-zh-cn
+  zte-pon-tools
+  # NPU QoS / Smart SQM stack
+  npu-qos sqm-npu-policy luci-app-zte-sqm luci-i18n-zte-sqm-zh-cn
+)
 for IMAGE_MK in \
   "$ZWRT_DIR/target/linux/zte/image/routers.mk" \
   "$ZWRT_DIR/target/linux/zte/image/pon-onus.mk"; do
   if [ -f "$IMAGE_MK" ]; then
-    python3 - "$IMAGE_MK" <<'PY'
-import re
-import sys
+    python3 - "$IMAGE_MK" "${STRIP_PACKAGES[@]}" <<'PY'
+import re, sys
 from pathlib import Path
 
 path = Path(sys.argv[1])
+pkgs = sys.argv[2:]
 text = path.read_text(encoding="utf-8")
-text = re.sub(r"(^|[ \t])luci-theme-design(?=[ \t]|$)", "", text, flags=re.M)
+for pkg in pkgs:
+    text = re.sub(r"(^|[ \t])" + re.escape(pkg) + r"(?=[ \t]|$)", "", text, flags=re.M)
 text = re.sub(r"[ \t]{2,}", " ", text)
 path.write_text(text, encoding="utf-8")
 PY
@@ -121,17 +134,5 @@ cp "$BUILDER_DIR/branding/uci-defaults/30-print-server-brand" "$BRAND_UCI/30-pri
 chmod +x "$BRAND_UCI/30-print-server-brand"
 cp "$BUILDER_DIR/branding/luci-static/carbon/custom/logo.svg" "$BRAND_WWW/logo.svg"
 echo "branding deployed: hostname + logo.svg"
-
-echo "=== Install local print-server LuCI app into package/custom ==="
-LOCAL_APP="$BUILDER_DIR/luci-app/luci-app-print-server"
-CUSTOM_PKG="$ZWRT_DIR/package/custom/luci-app-print-server"
-if [ -d "$LOCAL_APP" ]; then
-  mkdir -p "$ZWRT_DIR/package/custom"
-  rm -rf "$CUSTOM_PKG"
-  cp -r "$LOCAL_APP" "$CUSTOM_PKG"
-  echo "installed: luci-app-print-server"
-else
-  echo "WARN: local LuCI app not found: $LOCAL_APP" >&2
-fi
 
 echo "=== F7005 customization applied ==="

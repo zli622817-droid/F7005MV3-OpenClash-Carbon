@@ -7,17 +7,17 @@
 ## 固件里固定的内容
 
 - USB 打印内核驱动 `kmod-usb-printer`（usblp.ko）；
-- 9100 RAW 打印服务 `p910nd`（后端），LuCI 界面为本地自研 `luci-app-print-server`（概览 + RAW 配置）；
+- 9100 RAW 打印服务 `p910nd`（后端），LuCI 界面为官方原生 `luci-app-p910nd`；
 - USB 枚举工具 `usbutils`（lsusb 等）；
-- Carbon 主题作为出厂默认主题；
+- Carbon 主题（原版，未打补丁）作为出厂默认主题；
 - 保留 initramfs 救砖镜像；
 - Release 压缩包包含 sysupgrade、initramfs、SHA256 和 buildinfo。
 
 ## 已移除的内容
 
-- OpenClash 及全部代理依赖（ruby / coreutils / nft-tproxy / npu-tun / dnsmasq-full 等）；
+- OpenClash 及全部代理依赖（ruby / coreutils / nft-tproxy / npu-tun 等；dnsmasq-full、ip-full 板级网络组件保留）；
 - USB 手机共享网卡驱动（RNDIS / CDC-ECM / NCM / EEM / ipheth）；
-- ZTE 业务管理页（PON / SQM / CPUFreq）与 Design 主题；
+- ZTE 业务管理页（PON / NPU 智能 SQM / CPUFreq）与 Design 主题；
 - 板级 SoC 驱动、防火墙、网络栈、拨号协议、SSH/Web 与存储工具保留（起机和提供 9100 打印所必需）。
 
 外部源码版本锁定在 `configs/external-packages.conf`：

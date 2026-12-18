@@ -399,10 +399,6 @@ jobs:
             configs/external-packages.conf \
             "$EXTERNAL_PKGS_LOCK"
 
-      - name: Patch Carbon theme (Pro-only, hide Simple switch)
-        run: |
-          bash scripts/patch-carbon-print.sh "$ZWRT_DIR"
-
       - name: Generate effective .config for ${{ matrix.id }}
         id: cfg
         run: |
@@ -444,9 +440,6 @@ jobs:
             '
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-
-      - name: Patch Ruby YJIT feed dependency
-        run: bash scripts/patch-f7005-feeds.sh "$ZWRT_DIR"
 
       - name: Save feeds/ cache
         if: needs.plan.outputs.no_cache != 'true' && steps.feeds-ready.outputs.ready == 'true' && steps.feeds-cache.outputs.cache-hit != 'true'
@@ -824,9 +817,9 @@ jobs:
             echo "- **Workflow Run**: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
             echo ""
             echo "### 定制内容"
-            echo "- 精简纯打印固件：仅编入 kmod-usb-printer(usblp)、p910nd、luci-app-print-server（概览+RAW）、usbutils"
-            echo "- 已移除 OpenClash 及代理依赖、USB 手机共享网卡、ZTE 业务管理页（PON/SQM/CPUFreq）与 Design 主题"
-            echo "- Carbon 为出厂默认主题；板级 SoC 驱动、防火墙、网络栈、拨号协议、SSH/Web 与存储工具保留"
+            echo "- 精简纯打印固件：仅编入 kmod-usb-printer(usblp)、p910nd、luci-app-p910nd（官方原生 LuCI 界面）、usbutils"
+            echo "- 已移除 OpenClash 及代理依赖、USB 手机共享网卡、ZTE 业务管理页（PON/SQM/NPU-QoS/CPUFreq）与 Design 主题"
+            echo "- Carbon 为出厂默认主题（原版未打补丁）；板级 SoC 驱动、防火墙、网络栈、拨号协议、SSH/Web 与存储工具保留"
             echo ""
             cat configs/f7005-extra-packages.md
             echo ""

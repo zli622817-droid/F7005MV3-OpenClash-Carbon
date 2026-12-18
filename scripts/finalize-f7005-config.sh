@@ -17,7 +17,9 @@ for pkg in \
   luci-app-openclash luci-i18n-openclash-zh-cn \
   luci-app-flowproxy luci-i18n-flowproxy-zh-cn flowproxy \
   luci-app-prism luci-i18n-prism-zh-cn prism \
-  luci-app-prism-rs luci-i18n-prism-rs-zh-cn pig; do
+  luci-app-prism-rs luci-i18n-prism-rs-zh-cn pig \
+  luci-app-zte-pon luci-i18n-zte-pon-zh-cn zte-pon-tools \
+  luci-app-zte-sqm luci-i18n-zte-sqm-zh-cn npu-qos sqm-npu-policy; do
   sed -i "s/^CONFIG_PACKAGE_${pkg}=y\$/# CONFIG_PACKAGE_${pkg} is not set/" "$CONFIG"
   sed -i "s/^CONFIG_PACKAGE_${pkg}=m\$/# CONFIG_PACKAGE_${pkg} is not set/" "$CONFIG"
 done
@@ -37,7 +39,7 @@ REQUIRED_PACKAGES=(
   # Print server (9100 RAW)
   kmod-usb-printer
   p910nd
-  luci-app-print-server
+  luci-app-p910nd
   usbutils
 )
 
@@ -61,4 +63,4 @@ if [ "$missing" -ne 0 ]; then
 fi
 
 echo "=== F7005 print-server config verification passed ==="
-grep -E '^(CONFIG_PACKAGE_kmod-usb-printer|CONFIG_PACKAGE_p910nd|CONFIG_PACKAGE_luci-app-print-server|CONFIG_PACKAGE_luci-theme-carbon|CONFIG_PACKAGE_usbutils)=' "$CONFIG" || true
+grep -E '^(CONFIG_PACKAGE_kmod-usb-printer|CONFIG_PACKAGE_p910nd|CONFIG_PACKAGE_luci-app-p910nd|CONFIG_PACKAGE_luci-theme-carbon|CONFIG_PACKAGE_usbutils)=' "$CONFIG" || true
