@@ -246,6 +246,13 @@ PY
 
       echo "[OK] Installed ${name}@${sha:0:8} -> package/custom/{${INSTALLED_PKGS[*]}}"
     done
+
+    # Print-server build: force Carbon into Pro-only mode right after it is synced.
+    # The standalone patch script keeps this logic out of the generic sync flow.
+    CARBON_PATCH="$(dirname "${BASH_SOURCE[0]}")/patch-carbon-print.sh"
+    if [ -f "${DEST_ROOT}/luci-theme-carbon" ] && [ -f "$CARBON_PATCH" ]; then
+      bash "$CARBON_PATCH" "$ZWRT_DIR"
+    fi
     ;;
 
   *)
