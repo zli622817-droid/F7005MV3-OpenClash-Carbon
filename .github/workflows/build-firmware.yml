@@ -1,4 +1,4 @@
-name: Build F7005MV3 OpenClash Carbon
+name: Build F7005MV3 Print Server (lean)
 
 on:
   workflow_dispatch:
@@ -386,7 +386,7 @@ jobs:
           git -C "$ZWRT_DIR" fetch --depth=1 origin "$ZWRT_SHA"
           git -C "$ZWRT_DIR" checkout FETCH_HEAD
 
-      - name: Apply F7005 Carbon/OpenClash customization
+      - name: Apply F7005 print-server customization
         run: |
           bash scripts/apply-f7005-customization.sh "$ZWRT_DIR" "$GITHUB_WORKSPACE"
 
@@ -810,7 +810,7 @@ jobs:
             echo "## ZWRT Firmware Build: \`${TARGET}\`"
             echo ""
             echo "> [!NOTE]"
-            echo "> 本 Release 仅针对 **ZTE ZXHN F7005MV3**，内置 OpenClash 与 Carbon 默认主题。刷机前请备份原厂关键分区，并确认 TTL/TFTP 救砖方案。"
+            echo "> 本 Release 仅针对 **ZTE ZXHN F7005MV3**，为精简纯打印服务器固件（9100 RAW，p910nd + usblp），不含代理插件。刷机前请备份原厂关键分区，并确认 TTL/TFTP 救砖方案。"
             echo ""
             echo "- **Target**: \`${TARGET}\` (Wi-Fi driver mode: \`${WIFI_DRIVER}\`, parallel build jobs: \`${{ needs.plan.outputs.job_count }}\`)"
             echo "- **Upstream ZWRT**: [fxfall/ZWRT@${{ needs.plan.outputs.zwrt_branch }} (${{ needs.plan.outputs.zwrt_short_sha }})](https://github.com/fxfall/ZWRT/commit/${{ needs.plan.outputs.zwrt_sha }})"
@@ -820,9 +820,9 @@ jobs:
             echo "- **Workflow Run**: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
             echo ""
             echo "### 定制内容"
-            echo "- OpenClash、Carbon 及运行依赖按 \`configs/zte_f7005mv3-openclash-carbon.config\` 固化"
-            echo "- Carbon 为出厂默认主题，Design 已从 F7005 镜像包列表移除"
-            echo "- Ruby YJIT 已关闭，避免额外 Rust/LLVM 主机编译"
+            echo "- 精简纯打印固件：仅编入 kmod-usb-printer(usblp)、p910nd、luci-app-p910nd、usbutils"
+            echo "- 已移除 OpenClash 及代理依赖、USB 手机共享网卡、ZTE 业务管理页（PON/SQM/CPUFreq）与 Design 主题"
+            echo "- Carbon 为出厂默认主题；板级 SoC 驱动、防火墙、网络栈、拨号协议、SSH/Web 与存储工具保留"
             echo ""
             cat configs/f7005-extra-packages.md
             echo ""
@@ -864,7 +864,7 @@ jobs:
           gh release create "$TAG" release-assets/* \
             -R "$GH_REPO" \
             --target "${{ github.ref_name }}" \
-            --title "F7005MV3 OpenClash Carbon (${{ needs.plan.outputs.zwrt_short_sha }})" \
+            --title "F7005MV3 Print Server (${{ needs.plan.outputs.zwrt_short_sha }})" \
             --notes-file "$NOTES_FILE"
 
   deploy-pages:

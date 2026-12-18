@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# F7005MV3 云端构建定制：
-# 1. 把 OpenClash + Carbon 配置片段幂等注入 zte_f7005mv3.config
+# F7005MV3 云端构建定制（精简纯打印分支）：
+# 1. 把纯打印 + Carbon 配置片段幂等注入 zte_f7005mv3.config
 # 2. 把 ZTE 出厂默认主题从 Design 改为 Carbon
 # 3. 从镜像包列表移除 Design，Bootstrap 仅作为兜底主题
 set -euo pipefail
@@ -15,7 +15,7 @@ FRAGMENT="$BUILDER_DIR/configs/${PROFILE}-openclash-carbon.config"
 [ -f "$PROFILE_CFG" ] || { echo "Profile config not found: $PROFILE_CFG" >&2; exit 1; }
 [ -f "$FRAGMENT" ] || { echo "Custom fragment not found: $FRAGMENT" >&2; exit 1; }
 
-echo "=== Inject OpenClash/Carbon fragment into $PROFILE_CFG ==="
+echo "=== Inject print-server/Carbon fragment into $PROFILE_CFG ==="
 python3 - "$PROFILE_CFG" "$FRAGMENT" <<'PY'
 from pathlib import Path
 import sys
