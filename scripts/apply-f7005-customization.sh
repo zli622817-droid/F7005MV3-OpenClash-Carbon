@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# F7005MV3 云端构建定制（精简纯打印分支）：
-# 1. 把纯打印 + Carbon 配置片段幂等注入 zte_f7005mv3.config
-# 2. 把 ZTE 出厂默认主题从 Design 改为 Carbon
-# 3. 从镜像包列表移除 Design，Bootstrap 仅作为兜底主题
+# F7005MV3 云端构建叠加（上游基线保留，只加三样）：
+# 1. 把 Carbon 主题 + 中文界面配置片段幂等注入 zte_f7005mv3.config
+# 2. 把出厂默认主题迁移到 Carbon（Design/Bootstrap 仍作为上游包保留）
+# 3. 部署打印服务器品牌名（主机名），保留主题默认 logo
+# 上游默认包、业务页、驱动和网口角色均不裁剪。
 set -euo pipefail
 
 ZWRT_DIR="${1:?Usage: apply-f7005-customization.sh <zwrt_dir> [builder_dir]}"
@@ -22,8 +23,8 @@ import sys
 
 cfg_path = Path(sys.argv[1])
 fragment = Path(sys.argv[2]).read_text(encoding="utf-8").strip()
-start = "# >>> F7005 OpenClash Carbon customization >>>"
-end = "# <<< F7005 OpenClash Carbon customization <<<"
+start = "# >>> F7005 print-server Carbon overlay >>>"
+end = "# <<< F7005 print-server Carbon overlay <<<"
 
 text = cfg_path.read_text(encoding="utf-8")
 block = f"{start}\n{fragment}\n{end}\n"
@@ -69,70 +70,18 @@ exit 0
 EOF
 chmod +x "$THEME_SCRIPT"
 
-echo "=== Remove Design theme + ZTE business pages / NPU SQM from image package lists ==="
-# Lean print build: strip board-default ZTE management LuCI pages and the NPU
-# QoS/SQM stack. These are hard-coded in the ZTE_ONU_COMMON_PACKAGES make var,
-# so they must be deleted from the .mk list — .config comments cannot disable them.
-STRIP_PACKAGES=(
-  # themes
-  luci-theme-design
-  # ZTE PON management page
-  luci-app-zte-pon luci-i18n-zte-pon-zh-cn
-  zte-pon-tools
-  # NPU QoS / Smart SQM stack
-  npu-qos sqm-npu-policy luci-app-zte-sqm luci-i18n-zte-sqm-zh-cn
-)
-for IMAGE_MK in \
-  "$ZWRT_DIR/target/linux/zte/image/routers.mk" \
-  "$ZWRT_DIR/target/linux/zte/image/pon-onus.mk"; do
-  if [ -f "$IMAGE_MK" ]; then
-    python3 - "$IMAGE_MK" "${STRIP_PACKAGES[@]}" <<'PY'
-import re, sys
-from pathlib import Path
+# Upstream board-default packages, themes, drivers and port roles are kept
+# as-is. No package list is stripped from target.mk / routers.mk / pon-onus.mk,
+# and the F7005MV3 DTS keeps all four ports as LAN (nppt=lan1, lan2/lan3/lan4)
+# with no dedicated WAN port. This build only overlays the Carbon theme, the
+# Chinese UI, and the print-server branding on top of the ZWRT baseline.
 
-path = Path(sys.argv[1])
-pkgs = sys.argv[2:]
-text = path.read_text(encoding="utf-8")
-for pkg in pkgs:
-    text = re.sub(r"(^|[ \t])" + re.escape(pkg) + r"(?=[ \t]|$)", "", text, flags=re.M)
-text = re.sub(r"[ \t]{2,}", " ", text)
-path.write_text(text, encoding="utf-8")
-PY
-    echo "patched: $IMAGE_MK"
-  else
-    echo "WARN: image makefile not found: $IMAGE_MK" >&2
-  fi
-done
-
-echo "=== Reassign first port (nppt lan1) to WAN ==="
-DTS="$ZWRT_DIR/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-f7005mv3.dts"
-if [ -f "$DTS" ]; then
-  python3 - "$DTS" <<'PY'
-from pathlib import Path
-import sys, re
-
-p = Path(sys.argv[1])
-text = p.read_text(encoding="utf-8")
-# The &nppt node (2.5G RTL8221B) is the first port; relabel it lan1 -> wan.
-# Only touch the nppt node label, not the LED `function = "lan1"` entries.
-new = re.sub(r'(&nppt\s*\{\s*\n\s*label = )"lan1"', r'\1"wan"', text)
-if new == text:
-    raise SystemExit("nppt lan1 label not found in DTS")
-p.write_text(new, encoding="utf-8")
-PY
-  echo "patched DTS: nppt lan1 -> wan"
-else
-  echo "WARN: DTS not found: $DTS" >&2
-fi
-
-echo "=== Deploy print-server branding (hostname + custom logo) ==="
+echo "=== Deploy print-server hostname branding (theme default logo kept) ==="
 BOARD_BASE="$ZWRT_DIR/target/linux/zte/zx279133/base-files"
 BRAND_UCI="$BOARD_BASE/etc/uci-defaults"
-BRAND_WWW="$BOARD_BASE/www/luci-static/carbon/custom"
-mkdir -p "$BRAND_UCI" "$BRAND_WWW"
+mkdir -p "$BRAND_UCI"
 cp "$BUILDER_DIR/branding/uci-defaults/30-print-server-brand" "$BRAND_UCI/30-print-server-brand"
 chmod +x "$BRAND_UCI/30-print-server-brand"
-cp "$BUILDER_DIR/branding/luci-static/carbon/custom/logo.svg" "$BRAND_WWW/logo.svg"
-echo "branding deployed: hostname + logo.svg"
+echo "branding deployed: hostname only; Carbon/upstream default logo kept"
 
 echo "=== F7005 customization applied ==="

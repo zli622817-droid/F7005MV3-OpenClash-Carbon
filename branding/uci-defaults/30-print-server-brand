@@ -1,10 +1,10 @@
 #!/bin/sh
-# Pure-print branch: brand the LuCI backend as "打印机服务器".
+# Print-server build: brand the LuCI backend as "打印机共享器".
 # Runs once on first install / factory reset.
 
 # The Carbon sidebar main title reads the system hostname.
 if uci -q get system.@system[0].hostname >/dev/null 2>&1; then
-	uci -q set system.@system[0].hostname='打印机服务器'
+	uci -q set system.@system[0].hostname='打印机共享器'
 	uci -q commit system
 fi
 
