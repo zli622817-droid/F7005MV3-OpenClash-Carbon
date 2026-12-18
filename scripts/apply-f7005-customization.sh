@@ -122,4 +122,16 @@ chmod +x "$BRAND_UCI/30-print-server-brand"
 cp "$BUILDER_DIR/branding/luci-static/carbon/custom/logo.svg" "$BRAND_WWW/logo.svg"
 echo "branding deployed: hostname + logo.svg"
 
+echo "=== Install local print-server LuCI app into package/custom ==="
+LOCAL_APP="$BUILDER_DIR/luci-app/luci-app-print-server"
+CUSTOM_PKG="$ZWRT_DIR/package/custom/luci-app-print-server"
+if [ -d "$LOCAL_APP" ]; then
+  mkdir -p "$ZWRT_DIR/package/custom"
+  rm -rf "$CUSTOM_PKG"
+  cp -r "$LOCAL_APP" "$CUSTOM_PKG"
+  echo "installed: luci-app-print-server"
+else
+  echo "WARN: local LuCI app not found: $LOCAL_APP" >&2
+fi
+
 echo "=== F7005 customization applied ==="

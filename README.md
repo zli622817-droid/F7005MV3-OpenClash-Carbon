@@ -7,7 +7,7 @@
 ## 固件里固定的内容
 
 - USB 打印内核驱动 `kmod-usb-printer`（usblp.ko）；
-- 9100 RAW 打印服务 `p910nd` 与 LuCI 管理页 `luci-app-p910nd`；
+- 9100 RAW 打印服务 `p910nd`（后端），LuCI 界面为本地自研 `luci-app-print-server`（概览 + RAW 配置）；
 - USB 枚举工具 `usbutils`（lsusb 等）；
 - Carbon 主题作为出厂默认主题；
 - 保留 initramfs 救砖镜像；

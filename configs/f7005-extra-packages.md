@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | USB 打印驱动 | `kmod-usb-printer` | 上游 ZWRT 内核模块（usblp.ko） | 已内置 | USB 打印机内核驱动，生成 `/dev/usb/lp*` 字符设备 |
 | 打印服务 | `p910nd` | immortalwrt packages（net/p910nd） | 已内置 | 轻量无假脱机 9100 RAW 打印守护进程 |
-| 打印后台 | `luci-app-p910nd` | fxfall/luci | 已内置 | p910nd 的 LuCI 管理页面 |
+| 打印后台 | `luci-app-print-server` | 本地 package/custom | 已内置 | 打印服务器 LuCI 界面：概览（打印机/网络/服务状态）+ RAW 9100 配置页 |
 | USB 调试 | `usbutils` | ZWRT / ImmortalWrt | 已内置 | 提供 `lsusb` 等 USB 设备查看工具 |
 | 中文界面 | `luci-i18n-base-zh-cn` | 随 LuCI | 已内置 | LuCI 基础界面简体中文 |
 | 固件升级 | `luci-app-fwupdate` | ZTE/ZWRT 上游默认 | 已内置 | 固件在线升级页面 |

@@ -37,7 +37,7 @@ REQUIRED_PACKAGES=(
   # Print server (9100 RAW)
   kmod-usb-printer
   p910nd
-  luci-app-p910nd
+  luci-app-print-server
   usbutils
 )
 
@@ -61,4 +61,4 @@ if [ "$missing" -ne 0 ]; then
 fi
 
 echo "=== F7005 print-server config verification passed ==="
-grep -E '^(CONFIG_PACKAGE_kmod-usb-printer|CONFIG_PACKAGE_p910nd|CONFIG_PACKAGE_luci-app-p910nd|CONFIG_PACKAGE_luci-theme-carbon|CONFIG_PACKAGE_usbutils)=' "$CONFIG" || true
+grep -E '^(CONFIG_PACKAGE_kmod-usb-printer|CONFIG_PACKAGE_p910nd|CONFIG_PACKAGE_luci-app-print-server|CONFIG_PACKAGE_luci-theme-carbon|CONFIG_PACKAGE_usbutils)=' "$CONFIG" || true
