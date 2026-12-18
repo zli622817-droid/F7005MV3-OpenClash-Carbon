@@ -1,0 +1,22 @@
+{
+	"admin/print": {
+		"title": "打印服务器",
+		"order": 1,
+		"action": { "type": "firstchild" },
+		"depends": { "acl": [ "luci-app-print-server" ] }
+	},
+	"admin/print/overview": {
+		"title": "概览",
+		"order": 1,
+		"icon": "print",
+		"action": { "type": "view", "path": "print-server/overview" },
+		"depends": { "acl": [ "luci-app-print-server" ] }
+	},
+	"admin/print/raw": {
+		"title": "RAW 打印服务",
+		"order": 2,
+		"icon": "print",
+		"action": { "type": "view", "path": "print-server/raw" },
+		"depends": { "acl": [ "luci-app-print-server" ] }
+	}
+}
