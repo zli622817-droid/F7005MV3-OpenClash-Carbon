@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# F7005MV3 云端构建定制：
-# 1. 把 OpenClash + Carbon 配置片段幂等注入 zte_f7005mv3.config
+# F7005MV3 云端构建定制（精简纯打印分支）：
+# 1. 把纯打印 + Carbon 配置片段幂等注入 zte_f7005mv3.config
 # 2. 把 ZTE 出厂默认主题从 Design 改为 Carbon
 # 3. 从镜像包列表移除 Design，Bootstrap 仅作为兜底主题
 set -euo pipefail
@@ -15,7 +15,7 @@ FRAGMENT="$BUILDER_DIR/configs/${PROFILE}-openclash-carbon.config"
 [ -f "$PROFILE_CFG" ] || { echo "Profile config not found: $PROFILE_CFG" >&2; exit 1; }
 [ -f "$FRAGMENT" ] || { echo "Custom fragment not found: $FRAGMENT" >&2; exit 1; }
 
-echo "=== Inject OpenClash/Carbon fragment into $PROFILE_CFG ==="
+echo "=== Inject print-server/Carbon fragment into $PROFILE_CFG ==="
 python3 - "$PROFILE_CFG" "$FRAGMENT" <<'PY'
 from pathlib import Path
 import sys
@@ -90,5 +90,48 @@ PY
     echo "WARN: image makefile not found: $IMAGE_MK" >&2
   fi
 done
+
+echo "=== Reassign first port (nppt lan1) to WAN ==="
+DTS="$ZWRT_DIR/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-f7005mv3.dts"
+if [ -f "$DTS" ]; then
+  python3 - "$DTS" <<'PY'
+from pathlib import Path
+import sys, re
+
+p = Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+# The &nppt node (2.5G RTL8221B) is the first port; relabel it lan1 -> wan.
+# Only touch the nppt node label, not the LED `function = "lan1"` entries.
+new = re.sub(r'(&nppt\s*\{\s*\n\s*label = )"lan1"', r'\1"wan"', text)
+if new == text:
+    raise SystemExit("nppt lan1 label not found in DTS")
+p.write_text(new, encoding="utf-8")
+PY
+  echo "patched DTS: nppt lan1 -> wan"
+else
+  echo "WARN: DTS not found: $DTS" >&2
+fi
+
+echo "=== Deploy print-server branding (hostname + custom logo) ==="
+BOARD_BASE="$ZWRT_DIR/target/linux/zte/zx279133/base-files"
+BRAND_UCI="$BOARD_BASE/etc/uci-defaults"
+BRAND_WWW="$BOARD_BASE/www/luci-static/carbon/custom"
+mkdir -p "$BRAND_UCI" "$BRAND_WWW"
+cp "$BUILDER_DIR/branding/uci-defaults/30-print-server-brand" "$BRAND_UCI/30-print-server-brand"
+chmod +x "$BRAND_UCI/30-print-server-brand"
+cp "$BUILDER_DIR/branding/luci-static/carbon/custom/logo.svg" "$BRAND_WWW/logo.svg"
+echo "branding deployed: hostname + logo.svg"
+
+echo "=== Install local print-server LuCI app into package/custom ==="
+LOCAL_APP="$BUILDER_DIR/luci-app/luci-app-print-server"
+CUSTOM_PKG="$ZWRT_DIR/package/custom/luci-app-print-server"
+if [ -d "$LOCAL_APP" ]; then
+  mkdir -p "$ZWRT_DIR/package/custom"
+  rm -rf "$CUSTOM_PKG"
+  cp -r "$LOCAL_APP" "$CUSTOM_PKG"
+  echo "installed: luci-app-print-server"
+else
+  echo "WARN: local LuCI app not found: $LOCAL_APP" >&2
+fi
 
 echo "=== F7005 customization applied ==="
